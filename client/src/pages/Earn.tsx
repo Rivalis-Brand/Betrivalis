@@ -33,8 +33,11 @@ export default function Earn() {
   });
 
   const watchAdMutation = useMutation({
-    mutationFn: async () => {
-      return apiRequest("POST", "/api/rewards/watch-ad");
+    mutationFn: async (adToken: string) => {
+      return apiRequest("POST", "/api/rewards/watch-ad", {
+        adToken,
+        adProvider: "aads",
+      });
     },
     onSuccess: (data: any) => {
       toast({
@@ -96,11 +99,9 @@ export default function Earn() {
     },
   });
 
-  const handleWatchAd = () => {
-    setIsWatchingAd(true);
-    setTimeout(() => {
-      watchAdMutation.mutate();
-    }, 30000);
+  const handleWatchAd = (adToken: string) => {
+    setIsWatchingAd(false);
+    watchAdMutation.mutate(adToken);
   };
 
   const handleCompleteTask = (taskId: string) => {

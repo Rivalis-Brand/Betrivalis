@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -11,7 +11,7 @@ import type { OfferwallTask } from "@shared/schema";
 
 interface EarnCryptoProps {
   tasks: OfferwallTask[];
-  onWatchAd: () => void;
+  onWatchAd: (adToken: string) => void;
   onCompleteTask: (taskId: string) => void;
   isWatchingAd: boolean;
   adReward: string;
@@ -27,20 +27,39 @@ export function EarnCrypto({
   completedTaskIds,
 }: EarnCryptoProps) {
   const [adProgress, setAdProgress] = useState(0);
+  const adFrameRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (isWatchingAd) {
+      // Load Aads script if not already loaded
+      if (!(window as any).aads) {
+        const script = document.createElement('script');
+        script.src = '//cdn.a-ads.com/scripts/aads.js';
+        script.async = true;
+        document.body.appendChild(script);
+      }
+    }
+  }, [isWatchingAd]);
 
   const handleWatchAd = () => {
     setAdProgress(0);
-    onWatchAd();
     
+    // Generate a session token for this ad view
+    const adToken = `aad_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    
+    // Simulate ad watching and then call callback with token
+    // In a real scenario, Aads would provide completion callback
     const interval = setInterval(() => {
       setAdProgress((prev) => {
         if (prev >= 100) {
           clearInterval(interval);
+          // Call onWatchAd with token after ad completes
+          onWatchAd(adToken);
           return 100;
         }
         return prev + 2;
       });
-    }, 600);
+    }, 300); // Faster progression for demo
   };
 
   return (
@@ -64,19 +83,20 @@ export function EarnCrypto({
               </CardTitle>
             </div>
             <CardDescription>
-              Watch a short video to earn instant crypto rewards
+              Watch a video ad to earn instant crypto rewards
             </CardDescription>
           </CardHeader>
 
           <CardContent className="space-y-4">
             <div className="relative aspect-video rounded-lg bg-background border-2 border-primary/30 overflow-hidden flex items-center justify-center">
               {isWatchingAd ? (
-                <div className="flex flex-col items-center gap-4">
-                  <div className="relative">
-                    <div className="h-16 w-16 rounded-full border-4 border-primary/30 border-t-primary animate-spin" />
-                    <Play className="absolute inset-0 m-auto h-6 w-6 text-primary" />
+                <div ref={adFrameRef} className="w-full h-full flex items-center justify-center">
+                  <div id="frame" style={{width: "100%", margin: "auto", position: "relative", zIndex: 99998}}>
+                    <iframe data-aa='2418613' src='//acceptable.a-ads.com/2418613/?size=Adaptive'
+                      style={{border:"0", padding:"0", width:"100%", height:"auto", overflow:"hidden", display: "block", margin: "auto"}}
+                      allowFullScreen
+                    />
                   </div>
-                  <p className="text-sm text-muted-foreground">Playing ad...</p>
                 </div>
               ) : (
                 <div className="flex flex-col items-center gap-3 text-center p-6">
@@ -84,7 +104,7 @@ export function EarnCrypto({
                     <Play className="h-8 w-8 text-primary" />
                   </div>
                   <p className="text-sm text-muted-foreground">
-                    Click to watch a 30 second video
+                    Click to watch an ad
                   </p>
                 </div>
               )}
