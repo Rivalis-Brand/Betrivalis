@@ -1,0 +1,34 @@
+[build]
+command = "npm run build"
+publish = "dist/public"
+
+[dev]
+command = "npm run dev"
+port = 5000
+
+[[redirects]]
+from = "/api/*"
+to = "/.netlify/functions/api/:splat"
+status = 200
+
+[[redirects]]
+from = "/ws"
+to = "/.netlify/functions/ws"
+status = 200
+
+[[redirects]]
+from = "/*"
+to = "/index.html"
+status = 200
+
+[env.production]
+VITE_API_URL = "https://rivalis-backend.railway.app"
+VITE_WS_URL = "wss://rivalis-backend.railway.app"
+
+[env.preview]
+VITE_API_URL = "https://staging-backend.railway.app"
+VITE_WS_URL = "wss://staging-backend.railway.app"
+
+[env.development]
+VITE_API_URL = "http://localhost:5000"
+VITE_WS_URL = "ws://localhost:5000"

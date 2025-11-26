@@ -72,8 +72,8 @@ export default function Dashboard() {
   useEffect(() => {
     if (!isAuthenticated || !user) return;
 
-    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-    const wsUrl = `${protocol}//${window.location.host}/ws`;
+    const wsBase = import.meta.env.VITE_WS_URL || `${window.location.protocol === "https:" ? "wss:" : "ws:"}//${window.location.host}`;
+    const wsUrl = `${wsBase}/ws`;
     const socket = new WebSocket(wsUrl);
 
     socket.onopen = () => {
