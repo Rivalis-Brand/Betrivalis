@@ -11,6 +11,7 @@ import type { OfferwallTask } from "@shared/schema";
 
 interface EarnCryptoProps {
   tasks: OfferwallTask[];
+  onStartWatchAd: () => void;
   onWatchAd: (adToken: string) => void;
   onCompleteTask: (taskId: string) => void;
   isWatchingAd: boolean;
@@ -20,6 +21,7 @@ interface EarnCryptoProps {
 
 export function EarnCrypto({
   tasks,
+  onStartWatchAd,
   onWatchAd,
   onCompleteTask,
   isWatchingAd,
@@ -41,25 +43,23 @@ export function EarnCrypto({
     }
   }, [isWatchingAd]);
 
-  const handleWatchAd = () => {
+  const handleWatchAdClick = () => {
+    onStartWatchAd();
     setAdProgress(0);
     
     // Generate a session token for this ad view
     const adToken = `aad_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
     
-    // Simulate ad watching and then call callback with token
-    // In a real scenario, Aads would provide completion callback
-    const interval = setInterval(() => {
-      setAdProgress((prev) => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          // Call onWatchAd with token after ad completes
-          onWatchAd(adToken);
-          return 100;
-        }
-        return prev + 2;
-      });
-    }, 300); // Faster progression for demo
+    // Simulate ad completion after watching
+    const timeout = setTimeout(() => {
+      setAdProgress(100);
+      // Call onWatchAd with token after ad completes
+      setTimeout(() => {
+        onWatchAd(adToken);
+      }, 500);
+    }, 10000); // 10 second ad
+    
+    return () => clearTimeout(timeout);
   };
 
   return (
@@ -134,19 +134,19 @@ export function EarnCrypto({
           <CardFooter>
             <Button
               className="w-full neon-border-subtle"
-              onClick={handleWatchAd}
+              onClick={handleWatchAdClick}
               disabled={isWatchingAd}
               data-testid="button-watch-ad"
             >
               {isWatchingAd ? (
                 <span className="flex items-center gap-2">
                   <Clock className="h-4 w-4 animate-spin" />
-                  Watching...
+                  Ad Playing...
                 </span>
               ) : (
                 <span className="flex items-center gap-2 font-display uppercase tracking-wide">
                   <Play className="h-4 w-4" />
-                  Watch Video
+                  Watch Ad
                 </span>
               )}
             </Button>

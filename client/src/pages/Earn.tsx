@@ -99,6 +99,10 @@ export default function Earn() {
     },
   });
 
+  const handleStartWatchingAd = () => {
+    setIsWatchingAd(true);
+  };
+
   const handleWatchAd = (adToken: string) => {
     setIsWatchingAd(false);
     watchAdMutation.mutate(adToken);
@@ -128,6 +132,7 @@ export default function Earn() {
       <main className="container mx-auto px-4 py-6">
         <EarnCrypto
           tasks={tasks}
+          onStartWatchAd={handleStartWatchingAd}
           onWatchAd={handleWatchAd}
           onCompleteTask={handleCompleteTask}
           isWatchingAd={isWatchingAd}
