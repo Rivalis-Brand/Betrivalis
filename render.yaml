@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: rivalis-backend
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_SECRET
+        sync: false
+      - key: REPL_ID
+        sync: false
+      - key: ISSUER_URL
+        value: https://replit.com/oidc
