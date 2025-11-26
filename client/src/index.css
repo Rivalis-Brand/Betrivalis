@@ -2,167 +2,159 @@
 @tailwind components;
 @tailwind utilities;
 
-/* LIGHT MODE */
+/* RIVALIS - Retro Neon Red/Black Theme */
+/* Dark mode only - forced dark theme */
+
 :root {
-  --button-outline: rgba(0,0,0, .10);
-  --badge-outline: rgba(0,0,0, .05);
-  --opaque-button-border-intensity: -8;
-  --elevate-1: rgba(0,0,0, .03);
-  --elevate-2: rgba(0,0,0, .08);
-  --background: 0 0% 98%;
-  --foreground: 0 0% 8%;
-  --border: 0 0% 88%;
-  --card: 0 0% 96%;
-  --card-foreground: 0 0% 8%;
-  --card-border: 0 0% 92%;
-  --sidebar: 0 0% 94%;
-  --sidebar-foreground: 0 0% 8%;
-  --sidebar-border: 0 0% 90%;
-  --sidebar-primary: 0 84% 35%;
-  --sidebar-primary-foreground: 0 84% 98%;
-  --sidebar-accent: 0 15% 87%;
-  --sidebar-accent-foreground: 0 0% 12%;
-  --sidebar-ring: 0 84% 35%;
-  --popover: 0 0% 91%;
-  --popover-foreground: 0 0% 8%;
-  --popover-border: 0 0% 87%;
-  --primary: 0 84% 35%;
-  --primary-foreground: 0 84% 98%;
-  --secondary: 0 5% 85%;
-  --secondary-foreground: 0 0% 12%;
-  --muted: 0 8% 88%;
-  --muted-foreground: 0 0% 35%;
-  --accent: 0 12% 90%;
-  --accent-foreground: 0 0% 12%;
-  --destructive: 0 84% 35%;
-  --destructive-foreground: 0 84% 98%;
-  --input: 0 0% 75%;
-  --ring: 0 84% 35%;
-  --chart-1: 0 70% 40%;
-  --chart-2: 15 75% 38%;
-  --chart-3: 340 65% 42%;
-  --chart-4: 30 80% 35%;
-  --chart-5: 350 75% 37%;
-  --font-sans: Open Sans, sans-serif;
-  --font-serif: Georgia, serif;
-  --font-mono: Menlo, monospace;
+  --button-outline: rgba(255,255,255, .10);
+  --badge-outline: rgba(255,255,255, .05);
+  --opaque-button-border-intensity: 9;
+  --elevate-1: rgba(255,255,255, .04);
+  --elevate-2: rgba(255,255,255, .09);
+  
+  /* Core black/dark backgrounds */
+  --background: 0 0% 2%;
+  --foreground: 0 0% 95%;
+  --border: 0 70% 25%;
+  
+  /* Card - slightly elevated dark */
+  --card: 0 0% 5%;
+  --card-foreground: 0 0% 95%;
+  --card-border: 0 70% 30%;
+  
+  /* Sidebar - dark with red accent */
+  --sidebar: 0 0% 4%;
+  --sidebar-foreground: 0 0% 95%;
+  --sidebar-border: 0 70% 25%;
+  --sidebar-primary: 0 100% 50%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 0 70% 12%;
+  --sidebar-accent-foreground: 0 0% 95%;
+  --sidebar-ring: 0 100% 50%;
+  
+  /* Popover */
+  --popover: 0 0% 6%;
+  --popover-foreground: 0 0% 95%;
+  --popover-border: 0 70% 25%;
+  
+  /* Primary - Neon Red */
+  --primary: 0 100% 50%;
+  --primary-foreground: 0 0% 100%;
+  
+  /* Secondary - Dark with subtle red */
+  --secondary: 0 30% 10%;
+  --secondary-foreground: 0 0% 90%;
+  
+  /* Muted */
+  --muted: 0 15% 8%;
+  --muted-foreground: 0 0% 60%;
+  
+  /* Accent - Red glow */
+  --accent: 0 70% 15%;
+  --accent-foreground: 0 0% 95%;
+  
+  /* Destructive */
+  --destructive: 0 100% 45%;
+  --destructive-foreground: 0 0% 100%;
+  
+  /* Input */
+  --input: 0 30% 18%;
+  --ring: 0 100% 50%;
+  
+  /* Charts */
+  --chart-1: 0 100% 50%;
+  --chart-2: 15 90% 55%;
+  --chart-3: 340 85% 50%;
+  --chart-4: 30 95% 45%;
+  --chart-5: 350 90% 48%;
+  
+  /* Fonts - Retro Cyberpunk */
+  --font-sans: 'Rajdhani', sans-serif;
+  --font-serif: 'Orbitron', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+  --font-display: 'Orbitron', sans-serif;
+  --font-retro: 'Press Start 2P', cursive;
+  
   --radius: .5rem;
-  --shadow-2xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
-  --shadow-xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
-  --shadow-sm: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 1px 2px -1px hsl(0 0% 0% / 0.00);
-  --shadow: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 1px 2px -1px hsl(0 0% 0% / 0.00);
-  --shadow-md: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 2px 4px -1px hsl(0 0% 0% / 0.00);
-  --shadow-lg: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 4px 6px -1px hsl(0 0% 0% / 0.00);
-  --shadow-xl: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 8px 10px -1px hsl(0 0% 0% / 0.00);
-  --shadow-2xl: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
+  
+  /* No shadows for flat retro look */
+  --shadow-2xs: 0px 0px 0px 0px hsl(0 0% 0% / 0.00);
+  --shadow-xs: 0px 0px 0px 0px hsl(0 0% 0% / 0.00);
+  --shadow-sm: 0px 0px 0px 0px hsl(0 0% 0% / 0.00);
+  --shadow: 0px 0px 0px 0px hsl(0 0% 0% / 0.00);
+  --shadow-md: 0px 0px 0px 0px hsl(0 0% 0% / 0.00);
+  --shadow-lg: 0px 0px 0px 0px hsl(0 0% 0% / 0.00);
+  --shadow-xl: 0px 0px 0px 0px hsl(0 0% 0% / 0.00);
+  --shadow-2xl: 0px 0px 0px 0px hsl(0 0% 0% / 0.00);
+  
   --tracking-normal: 0em;
   --spacing: 0.25rem;
 
-/* Fallback for older browsers */
+  /* Neon glow color */
+  --neon-red: 0 100% 50%;
+  --neon-glow: 0 0 10px hsl(0, 100%, 50%), 0 0 20px hsl(0, 100%, 50%), 0 0 30px hsl(0, 100%, 40%);
+  --neon-glow-subtle: 0 0 5px hsl(0, 100%, 50%), 0 0 10px hsl(0, 100%, 40%);
+  
+  /* Border utilities */
   --sidebar-primary-border: hsl(var(--sidebar-primary));
-  --sidebar-primary-border: hsl(from hsl(var(--sidebar-primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-
-  /* Fallback for older browsers */
   --sidebar-accent-border: hsl(var(--sidebar-accent));
-  --sidebar-accent-border: hsl(from hsl(var(--sidebar-accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-
-  /* Fallback for older browsers */
   --primary-border: hsl(var(--primary));
-  --primary-border: hsl(from hsl(var(--primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-
-  /* Fallback for older browsers */
   --secondary-border: hsl(var(--secondary));
-  --secondary-border: hsl(from hsl(var(--secondary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-
-  /* Fallback for older browsers */
   --muted-border: hsl(var(--muted));
-  --muted-border: hsl(from hsl(var(--muted)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-
-  /* Fallback for older browsers */
   --accent-border: hsl(var(--accent));
-  --accent-border: hsl(from hsl(var(--accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-
-  /* Fallback for older browsers */
   --destructive-border: hsl(var(--destructive));
-  --destructive-border: hsl(from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
 }
 
+/* Force dark mode always */
 .dark {
   --button-outline: rgba(255,255,255, .10);
   --badge-outline: rgba(255,255,255, .05);
   --opaque-button-border-intensity: 9;
   --elevate-1: rgba(255,255,255, .04);
   --elevate-2: rgba(255,255,255, .09);
-  --background: 0 0% 4%;
+  
+  --background: 0 0% 2%;
   --foreground: 0 0% 95%;
-  --border: 0 0% 14%;
-  --card: 0 0% 6%;
+  --border: 0 70% 25%;
+  --card: 0 0% 5%;
   --card-foreground: 0 0% 95%;
-  --card-border: 0 0% 9%;
-  --sidebar: 0 0% 8%;
+  --card-border: 0 70% 30%;
+  --sidebar: 0 0% 4%;
   --sidebar-foreground: 0 0% 95%;
-  --sidebar-border: 0 0% 11%;
-  --sidebar-primary: 0 84% 35%;
-  --sidebar-primary-foreground: 0 84% 98%;
-  --sidebar-accent: 0 15% 12%;
-  --sidebar-accent-foreground: 0 0% 90%;
-  --sidebar-ring: 0 84% 45%;
-  --popover: 0 0% 10%;
+  --sidebar-border: 0 70% 25%;
+  --sidebar-primary: 0 100% 50%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 0 70% 12%;
+  --sidebar-accent-foreground: 0 0% 95%;
+  --sidebar-ring: 0 100% 50%;
+  --popover: 0 0% 6%;
   --popover-foreground: 0 0% 95%;
-  --popover-border: 0 0% 13%;
-  --primary: 0 84% 35%;
-  --primary-foreground: 0 84% 98%;
-  --secondary: 0 5% 14%;
+  --popover-border: 0 70% 25%;
+  --primary: 0 100% 50%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 0 30% 10%;
   --secondary-foreground: 0 0% 90%;
-  --muted: 0 8% 12%;
-  --muted-foreground: 0 0% 65%;
-  --accent: 0 12% 11%;
-  --accent-foreground: 0 0% 90%;
-  --destructive: 0 84% 35%;
-  --destructive-foreground: 0 84% 98%;
-  --input: 0 0% 22%;
-  --ring: 0 84% 45%;
-  --chart-1: 0 75% 65%;
-  --chart-2: 15 80% 68%;
-  --chart-3: 340 70% 70%;
-  --chart-4: 30 85% 62%;
-  --chart-5: 350 80% 67%;
-  --shadow-2xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
-  --shadow-xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
-  --shadow-sm: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 1px 2px -1px hsl(0 0% 0% / 0.00);
-  --shadow: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 1px 2px -1px hsl(0 0% 0% / 0.00);
-  --shadow-md: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 2px 4px -1px hsl(0 0% 0% / 0.00);
-  --shadow-lg: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 4px 6px -1px hsl(0 0% 0% / 0.00);
-  --shadow-xl: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 8px 10px -1px hsl(0 0% 0% / 0.00);
-  --shadow-2xl: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
-
-/* Fallback for older browsers */
+  --muted: 0 15% 8%;
+  --muted-foreground: 0 0% 60%;
+  --accent: 0 70% 15%;
+  --accent-foreground: 0 0% 95%;
+  --destructive: 0 100% 45%;
+  --destructive-foreground: 0 0% 100%;
+  --input: 0 30% 18%;
+  --ring: 0 100% 50%;
+  --chart-1: 0 100% 50%;
+  --chart-2: 15 90% 55%;
+  --chart-3: 340 85% 50%;
+  --chart-4: 30 95% 45%;
+  --chart-5: 350 90% 48%;
+  
   --sidebar-primary-border: hsl(var(--sidebar-primary));
-  --sidebar-primary-border: hsl(from hsl(var(--sidebar-primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-
-  /* Fallback for older browsers */
   --sidebar-accent-border: hsl(var(--sidebar-accent));
-  --sidebar-accent-border: hsl(from hsl(var(--sidebar-accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-
-  /* Fallback for older browsers */
   --primary-border: hsl(var(--primary));
-  --primary-border: hsl(from hsl(var(--primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-
-  /* Fallback for older browsers */
   --secondary-border: hsl(var(--secondary));
-  --secondary-border: hsl(from hsl(var(--secondary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-
-  /* Fallback for older browsers */
   --muted-border: hsl(var(--muted));
-  --muted-border: hsl(from hsl(var(--muted)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-
-  /* Fallback for older browsers */
   --accent-border: hsl(var(--accent));
-  --accent-border: hsl(from hsl(var(--accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-
-  /* Fallback for older browsers */
   --destructive-border: hsl(var(--destructive));
-  --destructive-border: hsl(from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
 }
 
 @layer base {
@@ -173,31 +165,29 @@
   body {
     @apply font-sans antialiased bg-background text-foreground;
   }
+  
+  /* Custom scrollbar with neon theme */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    background: hsl(var(--background));
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--primary) / 0.5);
+    border-radius: 4px;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--primary) / 0.7);
+  }
 }
 
-/**
- * Using the elevate system.
- * Automatic contrast adjustment.
- *
- * <element className="hover-elevate" />
- * <element className="active-elevate-2" />
- *
- * // Using the tailwind utility when a data attribute is "on"
- * <element className="toggle-elevate data-[state=on]:toggle-elevated" />
- * // Or manually controlling the toggle state
- * <element className="toggle-elevate toggle-elevated" />
- *
- * Elevation systems have to handle many states.
- * - not-hovered, vs. hovered vs. active  (three mutually exclusive states)
- * - toggled or not
- * - focused or not (this is not handled with these utilities)
- *
- * Even without handling focused or not, this is six possible combinations that
- * need to be distinguished from eachother visually.
- */
 @layer utilities {
-
-  /* Hide ugly search cancel button in Chrome until we can style it properly */
+  /* Hide ugly search cancel button in Chrome */
   input[type="search"]::-webkit-search-cancel-button {
     @apply hidden;
   }
@@ -209,42 +199,30 @@
     pointer-events: none;
   }
 
-  /* .no-default-hover-elevate/no-default-active-elevate is an escape hatch so consumers of
-   * buttons/badges can remove the automatic brightness adjustment on interactions
-   * and program their own. */
+  /* Escape hatches for elevation */
   .no-default-hover-elevate {}
-
   .no-default-active-elevate {}
 
-
-  /**
-   * Toggleable backgrounds go behind the content. Hoverable/active goes on top.
-   * This way they can stack/compound. Both will overlap the parent's borders!
-   * So borders will be automatically adjusted both on toggle, and hover/active,
-   * and they will be compounded.
-   */
+  /* Toggle elevation system */
   .toggle-elevate::before,
   .toggle-elevate-2::before {
     content: "";
     pointer-events: none;
     position: absolute;
     inset: 0px;
-    /*border-radius: inherit;   match rounded corners */
     border-radius: inherit;
     z-index: -1;
-    /* sits behind content but above backdrop */
   }
 
   .toggle-elevate.toggle-elevated::before {
     background-color: var(--elevate-2);
   }
 
-  /* If there's a 1px border, adjust the inset so that it covers that parent's border */
   .border.toggle-elevate::before {
     inset: -1px;
   }
 
-  /* Does not work on elements with overflow:hidden! */
+  /* Hover/Active elevation */
   .hover-elevate:not(.no-default-hover-elevate),
   .active-elevate:not(.no-default-active-elevate),
   .hover-elevate-2:not(.no-default-hover-elevate),
@@ -261,10 +239,8 @@
     pointer-events: none;
     position: absolute;
     inset: 0px;
-    /*border-radius: inherit;   match rounded corners */
     border-radius: inherit;
     z-index: 999;
-    /* sits in front of content */
   }
 
   .hover-elevate:hover:not(.no-default-hover-elevate)::after,
@@ -277,12 +253,188 @@
     background-color: var(--elevate-2);
   }
 
-  /* If there's a 1px border, adjust the inset so that it covers that parent's border */
   .border.hover-elevate:not(.no-hover-interaction-elevate)::after,
   .border.active-elevate:not(.no-active-interaction-elevate)::after,
   .border.hover-elevate-2:not(.no-hover-interaction-elevate)::after,
-  .border.active-elevate-2:not(.no-active-interaction-elevate)::after,
-  .border.hover-elevate:not(.no-hover-interaction-elevate)::after {
+  .border.active-elevate-2:not(.no-active-interaction-elevate)::after {
     inset: -1px;
+  }
+
+  /* Neon glow effects */
+  .neon-text {
+    text-shadow: 0 0 5px hsl(var(--primary)), 
+                 0 0 10px hsl(var(--primary)), 
+                 0 0 20px hsl(var(--primary) / 0.5);
+  }
+  
+  .neon-text-subtle {
+    text-shadow: 0 0 5px hsl(var(--primary) / 0.5), 
+                 0 0 10px hsl(var(--primary) / 0.3);
+  }
+  
+  .neon-border {
+    box-shadow: 0 0 5px hsl(var(--primary)), 
+                0 0 10px hsl(var(--primary) / 0.5),
+                inset 0 0 5px hsl(var(--primary) / 0.2);
+  }
+  
+  .neon-border-subtle {
+    box-shadow: 0 0 3px hsl(var(--primary) / 0.5), 
+                0 0 6px hsl(var(--primary) / 0.3);
+  }
+  
+  .neon-glow {
+    filter: drop-shadow(0 0 5px hsl(var(--primary))) 
+            drop-shadow(0 0 10px hsl(var(--primary) / 0.5));
+  }
+  
+  /* Scanline overlay effect */
+  .scanlines::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0, 0, 0, 0.1) 2px,
+      rgba(0, 0, 0, 0.1) 4px
+    );
+    pointer-events: none;
+    z-index: 10;
+  }
+  
+  /* Grid pattern background */
+  .grid-pattern {
+    background-image: 
+      linear-gradient(hsl(var(--primary) / 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--primary) / 0.05) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  
+  /* Pulse animation for live indicators */
+  .pulse-live {
+    animation: pulse-live 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+  
+  @keyframes pulse-live {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.5;
+    }
+  }
+  
+  /* Flicker animation for retro effect */
+  .flicker {
+    animation: flicker 3s infinite;
+  }
+  
+  @keyframes flicker {
+    0%, 100% { opacity: 1; }
+    3% { opacity: 0.9; }
+    6% { opacity: 1; }
+    7% { opacity: 0.95; }
+    8% { opacity: 1; }
+    9% { opacity: 0.9; }
+    10% { opacity: 1; }
+    89% { opacity: 1; }
+    90% { opacity: 0.95; }
+    100% { opacity: 1; }
+  }
+  
+  /* Glow pulse animation */
+  .glow-pulse {
+    animation: glow-pulse 2s ease-in-out infinite;
+  }
+  
+  @keyframes glow-pulse {
+    0%, 100% {
+      box-shadow: 0 0 5px hsl(var(--primary)), 
+                  0 0 10px hsl(var(--primary) / 0.5);
+    }
+    50% {
+      box-shadow: 0 0 10px hsl(var(--primary)), 
+                  0 0 20px hsl(var(--primary) / 0.7),
+                  0 0 30px hsl(var(--primary) / 0.4);
+    }
+  }
+  
+  /* Number counter animation */
+  .count-up {
+    animation: count-up 0.5s ease-out;
+  }
+  
+  @keyframes count-up {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  /* Retro button press effect */
+  .retro-press:active {
+    transform: scale(0.97);
+    filter: brightness(0.9);
+  }
+  
+  /* Font utilities */
+  .font-display {
+    font-family: var(--font-display);
+  }
+  
+  .font-retro {
+    font-family: var(--font-retro);
+  }
+}
+
+/* Custom component overrides for retro theme */
+@layer components {
+  /* Retro card style */
+  .retro-card {
+    @apply relative border-2 border-primary/50 bg-card rounded-lg overflow-hidden;
+    box-shadow: 0 0 5px hsl(var(--primary) / 0.3),
+                inset 0 0 20px hsl(var(--primary) / 0.05);
+  }
+  
+  .retro-card:hover {
+    @apply border-primary;
+    box-shadow: 0 0 10px hsl(var(--primary) / 0.5),
+                0 0 20px hsl(var(--primary) / 0.3),
+                inset 0 0 30px hsl(var(--primary) / 0.1);
+  }
+  
+  /* Retro input style */
+  .retro-input {
+    @apply bg-background border-2 border-primary/30 rounded-md;
+    box-shadow: inset 0 0 10px hsl(var(--primary) / 0.1);
+  }
+  
+  .retro-input:focus {
+    @apply border-primary outline-none ring-0;
+    box-shadow: 0 0 10px hsl(var(--primary) / 0.3),
+                inset 0 0 10px hsl(var(--primary) / 0.15);
+  }
+  
+  /* Stats display */
+  .stat-value {
+    @apply font-mono text-2xl font-bold text-primary;
+    text-shadow: 0 0 10px hsl(var(--primary) / 0.5);
+  }
+  
+  /* Odds display */
+  .odds-positive {
+    @apply text-green-400;
+    text-shadow: 0 0 5px rgba(74, 222, 128, 0.5);
+  }
+  
+  .odds-negative {
+    @apply text-primary;
+    text-shadow: 0 0 5px hsl(var(--primary) / 0.5);
   }
 }

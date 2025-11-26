@@ -1,15 +1,402 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
+import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
+import { setupAuth, isAuthenticated } from "./replitAuth";
+import { z } from "zod";
+
+interface ConnectedClient {
+  ws: WebSocket;
+  userId?: string;
+  userName?: string;
+  userImage?: string;
+}
+
+const connectedClients = new Set<ConnectedClient>();
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+  // Setup auth middleware
+  await setupAuth(app);
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  // Auth routes
+  app.get("/api/auth/user", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // Stats endpoint
+  app.get("/api/stats", async (req, res) => {
+    try {
+      const stats = await storage.getStats();
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching stats:", error);
+      res.status(500).json({ message: "Failed to fetch stats" });
+    }
+  });
+
+  // Events endpoints
+  app.get("/api/events", async (req, res) => {
+    try {
+      const events = await storage.getEvents();
+      res.json(events);
+    } catch (error) {
+      console.error("Error fetching events:", error);
+      res.status(500).json({ message: "Failed to fetch events" });
+    }
+  });
+
+  app.get("/api/events/:id", async (req, res) => {
+    try {
+      const event = await storage.getEvent(req.params.id);
+      if (!event) {
+        return res.status(404).json({ message: "Event not found" });
+      }
+      res.json(event);
+    } catch (error) {
+      console.error("Error fetching event:", error);
+      res.status(500).json({ message: "Failed to fetch event" });
+    }
+  });
+
+  // Wagers endpoints
+  app.get("/api/wagers", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const wagers = await storage.getWagers(userId);
+      
+      // Fetch associated events for each wager
+      const wagersWithEvents = await Promise.all(
+        wagers.map(async (wager) => {
+          const event = await storage.getEvent(wager.eventId);
+          return { ...wager, event };
+        })
+      );
+      
+      res.json(wagersWithEvents);
+    } catch (error) {
+      console.error("Error fetching wagers:", error);
+      res.status(500).json({ message: "Failed to fetch wagers" });
+    }
+  });
+
+  const placeBetsSchema = z.object({
+    bets: z.array(z.object({
+      eventId: z.string(),
+      betType: z.string(),
+      selection: z.string(),
+      odds: z.number(),
+      amount: z.number().positive(),
+    })),
+  });
+
+  app.post("/api/wagers", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { bets } = placeBetsSchema.parse(req.body);
+
+      // Get user to check balance
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const totalAmount = bets.reduce((sum, bet) => sum + bet.amount, 0);
+      const balance = parseFloat(user.balance || "0");
+
+      if (totalAmount > balance) {
+        return res.status(400).json({ message: "Insufficient balance" });
+      }
+
+      // Create wagers
+      const createdWagers = await Promise.all(
+        bets.map(async (bet) => {
+          const potentialPayout = bet.amount * bet.odds;
+          return storage.createWager({
+            userId,
+            eventId: bet.eventId,
+            betType: bet.betType,
+            selection: bet.selection,
+            odds: bet.odds.toString(),
+            amount: bet.amount.toString(),
+            potentialPayout: potentialPayout.toString(),
+            status: "pending",
+          });
+        })
+      );
+
+      // Deduct from balance
+      await storage.updateUserBalance(userId, (-totalAmount).toString());
+
+      // Create transaction
+      await storage.createTransaction({
+        userId,
+        type: "wager",
+        amount: (-totalAmount).toString(),
+        status: "completed",
+        description: `Placed ${bets.length} bet(s)`,
+      });
+
+      res.json({ wagers: createdWagers });
+    } catch (error) {
+      console.error("Error placing wagers:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid request data" });
+      }
+      res.status(500).json({ message: "Failed to place wagers" });
+    }
+  });
+
+  // Transactions endpoints
+  app.get("/api/transactions", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const transactions = await storage.getTransactions(userId);
+      res.json(transactions);
+    } catch (error) {
+      console.error("Error fetching transactions:", error);
+      res.status(500).json({ message: "Failed to fetch transactions" });
+    }
+  });
+
+  // Wallet endpoints
+  app.post("/api/wallet/connect", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { address } = req.body;
+
+      if (!address || !address.startsWith("0x") || address.length !== 42) {
+        return res.status(400).json({ message: "Invalid wallet address" });
+      }
+
+      await storage.updateUserWallet(userId, address);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error connecting wallet:", error);
+      res.status(500).json({ message: "Failed to connect wallet" });
+    }
+  });
+
+  app.post("/api/wallet/deposit", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { amount } = req.body;
+
+      const depositAmount = parseFloat(amount);
+      if (isNaN(depositAmount) || depositAmount <= 0) {
+        return res.status(400).json({ message: "Invalid amount" });
+      }
+
+      // In a real app, this would interact with the blockchain
+      // For MVP, we simulate the deposit
+      await storage.updateUserBalance(userId, amount);
+      
+      await storage.createTransaction({
+        userId,
+        type: "deposit",
+        amount,
+        status: "completed",
+        description: "Crypto deposit",
+      });
+
+      res.json({ success: true, amount });
+    } catch (error) {
+      console.error("Error processing deposit:", error);
+      res.status(500).json({ message: "Failed to process deposit" });
+    }
+  });
+
+  app.post("/api/wallet/withdraw", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { amount } = req.body;
+
+      const withdrawAmount = parseFloat(amount);
+      if (isNaN(withdrawAmount) || withdrawAmount <= 0) {
+        return res.status(400).json({ message: "Invalid amount" });
+      }
+
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const balance = parseFloat(user.balance || "0");
+      if (withdrawAmount > balance) {
+        return res.status(400).json({ message: "Insufficient balance" });
+      }
+
+      // In a real app, this would interact with the blockchain
+      await storage.updateUserBalance(userId, (-withdrawAmount).toString());
+      
+      await storage.createTransaction({
+        userId,
+        type: "withdrawal",
+        amount: (-withdrawAmount).toString(),
+        status: "completed",
+        description: "Crypto withdrawal",
+      });
+
+      res.json({ success: true, amount });
+    } catch (error) {
+      console.error("Error processing withdrawal:", error);
+      res.status(500).json({ message: "Failed to process withdrawal" });
+    }
+  });
+
+  // Rewards endpoints
+  app.post("/api/rewards/watch-ad", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const reward = "0.001"; // 0.001 ETH per ad
+
+      await storage.updateUserBalance(userId, reward);
+      
+      await storage.createTransaction({
+        userId,
+        type: "reward_ad",
+        amount: reward,
+        status: "completed",
+        description: "Rewarded video ad",
+      });
+
+      res.json({ success: true, reward });
+    } catch (error) {
+      console.error("Error processing ad reward:", error);
+      res.status(500).json({ message: "Failed to process reward" });
+    }
+  });
+
+  // Offerwall endpoints
+  app.get("/api/offerwall/tasks", isAuthenticated, async (req, res) => {
+    try {
+      const tasks = await storage.getOfferwallTasks();
+      res.json(tasks);
+    } catch (error) {
+      console.error("Error fetching tasks:", error);
+      res.status(500).json({ message: "Failed to fetch tasks" });
+    }
+  });
+
+  app.post("/api/offerwall/complete/:taskId", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { taskId } = req.params;
+
+      // Check if already completed
+      const existing = await storage.getTaskCompletion(userId, taskId);
+      if (existing) {
+        return res.status(400).json({ message: "Task already completed" });
+      }
+
+      await storage.createTaskCompletion({
+        userId,
+        taskId,
+        status: "pending",
+      });
+
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error completing task:", error);
+      res.status(500).json({ message: "Failed to complete task" });
+    }
+  });
 
   const httpServer = createServer(app);
+
+  // WebSocket setup for real-time chat
+  const wss = new WebSocketServer({ server: httpServer, path: "/ws" });
+
+  wss.on("connection", async (ws) => {
+    const client: ConnectedClient = { ws };
+    connectedClients.add(client);
+
+    // Send current online count
+    broadcastOnlineCount();
+
+    // Send chat history
+    try {
+      const messages = await storage.getChatMessages(50);
+      const formattedMessages = messages.reverse().map((msg) => ({
+        id: msg.id,
+        userId: msg.userId,
+        userName: "User", // Would need to join with users table
+        message: msg.message,
+        createdAt: msg.createdAt?.toISOString(),
+      }));
+      
+      ws.send(JSON.stringify({
+        type: "chat_history",
+        messages: formattedMessages,
+      }));
+    } catch (error) {
+      console.error("Error sending chat history:", error);
+    }
+
+    ws.on("message", async (data) => {
+      try {
+        const message = JSON.parse(data.toString());
+        
+        if (message.type === "auth" && message.userId) {
+          client.userId = message.userId;
+          client.userName = message.userName || "Anonymous";
+          client.userImage = message.userImage;
+          broadcastOnlineCount();
+        }
+        
+        if (message.type === "chat" && client.userId && message.message) {
+          // Save to database
+          const chatMsg = await storage.createChatMessage({
+            userId: client.userId,
+            message: message.message,
+          });
+
+          // Broadcast to all clients
+          const broadcastMessage = {
+            type: "chat",
+            message: {
+              id: chatMsg.id,
+              userId: client.userId,
+              userName: client.userName || "Anonymous",
+              userImage: client.userImage,
+              message: message.message,
+              createdAt: chatMsg.createdAt?.toISOString(),
+            },
+          };
+
+          connectedClients.forEach((c) => {
+            if (c.ws.readyState === WebSocket.OPEN) {
+              c.ws.send(JSON.stringify(broadcastMessage));
+            }
+          });
+        }
+      } catch (error) {
+        console.error("WebSocket message error:", error);
+      }
+    });
+
+    ws.on("close", () => {
+      connectedClients.delete(client);
+      broadcastOnlineCount();
+    });
+  });
+
+  function broadcastOnlineCount() {
+    const count = connectedClients.size;
+    const message = JSON.stringify({ type: "online_count", count });
+    
+    connectedClients.forEach((client) => {
+      if (client.ws.readyState === WebSocket.OPEN) {
+        client.ws.send(message);
+      }
+    });
+  }
 
   return httpServer;
 }
