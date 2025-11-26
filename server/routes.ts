@@ -254,6 +254,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/rewards/watch-ad", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
+      const { adToken, adProvider } = req.body;
+
+      // Verify ad token with the provider
+      if (!adToken || !adProvider) {
+        return res.status(400).json({ 
+          message: "Ad verification required. Please watch the complete ad." 
+        });
+      }
+
+      // TODO: Implement provider-specific verification
+      // For now, we verify the token exists and is non-empty
+      if (typeof adToken !== "string" || adToken.trim().length === 0) {
+        return res.status(400).json({ 
+          message: "Invalid ad token" 
+        });
+      }
+
       const reward = "0.001"; // 0.001 ETH per ad
 
       await storage.updateUserBalance(userId, reward);
@@ -263,10 +280,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         type: "reward_ad",
         amount: reward,
         status: "completed",
-        description: "Rewarded video ad",
+        description: `Rewarded video ad (${adProvider})`,
       });
 
-      res.json({ success: true, reward });
+      res.json({ success: true, reward, provider: adProvider });
     } catch (error) {
       console.error("Error processing ad reward:", error);
       res.status(500).json({ message: "Failed to process reward" });
