@@ -268,46 +268,49 @@ export function BlackjackGame({
   const dealerShowValue = dealerHand.length > 0 ? getHandValue([dealerHand[0]]).value : 0;
 
   return (
-    <div className="space-y-3 sm:space-y-6 w-full">
-      {/* Dealer Hand */}
-      <div className="p-2 sm:p-4 rounded-lg border border-primary/20 bg-background/50">
-        <p className="text-xs text-muted-foreground mb-2 sm:mb-3 uppercase font-display">Dealer</p>
-        <div className="flex gap-2 sm:gap-4 items-center mb-1 sm:mb-2 overflow-x-auto">
-          {dealerHand.map((card, idx) => (
-            <CardDisplay key={idx} card={card} faceDown={gamePhase === "playing" && idx === 1} />
-          ))}
-        </div>
-        {gamePhase !== "playing" && (
-          <p className="text-primary font-mono font-bold text-sm">Value: {getHandValue(dealerHand).value}</p>
-        )}
-        {gamePhase === "playing" && dealerHand.length > 0 && (
-          <p className="text-primary font-mono font-bold text-sm">Showing: {dealerShowValue}</p>
-        )}
-      </div>
-
-      {/* Player Hands */}
-      <div className={`grid ${splitHand.length > 0 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"} gap-2 sm:gap-4`}>
-        <div className={`p-2 sm:p-4 rounded-lg border-2 ${activeHand === "main" ? "border-primary bg-primary/5" : "border-primary/20 bg-background/50"}`}>
-          <p className="text-xs text-muted-foreground mb-2 sm:mb-3 uppercase font-display">Your Hand</p>
-          <div className="flex gap-2 sm:gap-4 items-center mb-1 sm:mb-2 overflow-x-auto">
-            {playerHand.map((card, idx) => (
-              <CardDisplay key={idx} card={card} />
+    <div className="space-y-3 sm:space-y-4 w-full">
+      {/* Blackjack Table */}
+      <div className="blackjack-table p-3 sm:p-4 rounded-lg">
+        {/* Dealer Hand */}
+        <div className="mb-3 sm:mb-4">
+          <p className="text-xs text-white/70 mb-2 uppercase font-display">Dealer</p>
+          <div className="flex gap-2 sm:gap-4 items-center mb-1 sm:mb-2">
+            {dealerHand.map((card, idx) => (
+              <CardDisplay key={idx} card={card} faceDown={gamePhase === "playing" && idx === 1} />
             ))}
           </div>
-          <p className="text-primary font-mono font-bold text-sm">Value: {playerValue}</p>
+          {gamePhase !== "playing" && (
+            <p className="text-green-400 font-mono font-bold text-sm">Value: {getHandValue(dealerHand).value}</p>
+          )}
+          {gamePhase === "playing" && dealerHand.length > 0 && (
+            <p className="text-green-400 font-mono font-bold text-sm">Showing: {dealerShowValue}</p>
+          )}
         </div>
 
-        {splitHand.length > 0 && (
-          <div className={`p-2 sm:p-4 rounded-lg border-2 ${activeHand === "split" ? "border-primary bg-primary/5" : "border-primary/20 bg-background/50"}`}>
-            <p className="text-xs text-muted-foreground mb-2 sm:mb-3 uppercase font-display">Split Hand</p>
-            <div className="flex gap-2 sm:gap-4 items-center mb-1 sm:mb-2 overflow-x-auto">
-              {splitHand.map((card, idx) => (
+        {/* Player Hands */}
+        <div className={`grid ${splitHand.length > 0 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"} gap-2 sm:gap-3`}>
+          <div className={`p-2 sm:p-3 rounded border-2 transition-all ${activeHand === "main" ? "border-green-400 bg-green-900/20" : "border-green-900 bg-green-950/40"}`}>
+            <p className="text-xs text-white/70 mb-2 uppercase font-display">Your Hand</p>
+            <div className="flex gap-2 sm:gap-4 items-center mb-1 sm:mb-2">
+              {playerHand.map((card, idx) => (
                 <CardDisplay key={idx} card={card} />
               ))}
             </div>
-            <p className="text-primary font-mono font-bold text-sm">Value: {getHandValue(splitHand).value}</p>
+            <p className="text-green-400 font-mono font-bold text-sm">Value: {playerValue}</p>
           </div>
-        )}
+
+          {splitHand.length > 0 && (
+            <div className={`p-2 sm:p-3 rounded border-2 transition-all ${activeHand === "split" ? "border-green-400 bg-green-900/20" : "border-green-900 bg-green-950/40"}`}>
+              <p className="text-xs text-white/70 mb-2 uppercase font-display">Split Hand</p>
+              <div className="flex gap-2 sm:gap-4 items-center mb-1 sm:mb-2">
+                {splitHand.map((card, idx) => (
+                  <CardDisplay key={idx} card={card} />
+                ))}
+              </div>
+              <p className="text-green-400 font-mono font-bold text-sm">Value: {getHandValue(splitHand).value}</p>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Game Result */}
