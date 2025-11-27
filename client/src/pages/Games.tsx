@@ -212,67 +212,70 @@ export default function Games() {
   }
 
   return (
-    <div className="min-h-screen bg-background grid-pattern">
+    <div className="h-screen bg-background grid-pattern flex flex-col overflow-hidden">
       <Header />
-      <main className="container mx-auto px-4 py-6">
-        <div className="max-w-2xl mx-auto">
+      <main className="flex-1 container mx-auto px-3 py-2 sm:px-4 sm:py-3 overflow-hidden">
+        <div className="max-w-2xl mx-auto h-full flex flex-col">
           <Button
             variant="outline"
             onClick={resetGame}
-            className="mb-6"
+            className="mb-2 sm:mb-3 h-8"
+            size="sm"
             data-testid="button-back"
           >
-            ← Back to Games
+            ← Back
           </Button>
 
-          <Card className="retro-card" data-testid="card-game-board">
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <CardTitle className="font-display text-2xl uppercase tracking-wider text-primary">
+          <Card className="retro-card flex-1 flex flex-col overflow-hidden" data-testid="card-game-board">
+            <CardHeader className="py-3 px-4 sm:py-4 shrink-0">
+              <div className="flex items-center justify-between gap-2">
+                <CardTitle className="font-display text-xl sm:text-2xl uppercase tracking-wider text-primary truncate">
                   {selectedGame === "blackjack"
                     ? "Blackjack"
                     : selectedGame === "mines"
                       ? "Mines"
                       : "Dragon Tower"}
                 </CardTitle>
-                <Badge variant="secondary" data-testid="badge-balance">
-                  Balance: {parseFloat(user?.balance || "0").toFixed(4)} ETH
+                <Badge variant="secondary" className="shrink-0 text-xs" data-testid="badge-balance">
+                  {parseFloat(user?.balance || "0").toFixed(2)} ETH
                 </Badge>
               </div>
             </CardHeader>
 
-            <CardContent className="space-y-6">
+            <CardContent className="flex-1 overflow-y-auto px-3 py-2 sm:px-4 sm:py-3 space-y-2 sm:space-y-3">
               {selectedGame === "blackjack" && blackjackGameStarted ? (
-                <BlackjackGame
-                  betAmount={betAmount}
-                  onGameEnd={handleBlackjackGameEnd}
-                  onPlayGameSubmit={() => {}}
-                  isProcessing={playGameMutation.isPending}
-                />
+                <div className="w-full">
+                  <BlackjackGame
+                    betAmount={betAmount}
+                    onGameEnd={handleBlackjackGameEnd}
+                    onPlayGameSubmit={() => {}}
+                    isProcessing={playGameMutation.isPending}
+                  />
+                </div>
               ) : !gameResult ? (
                 <>
-                  <div className="space-y-4 p-6 rounded-lg border border-primary/20 bg-background/50 min-h-48 flex items-center justify-center">
+                  <div className="p-2 sm:p-3 rounded-lg border border-primary/20 bg-background/50 min-h-16 flex items-center justify-center">
                     <div className="text-center">
                       {playGameMutation.isPending ? (
-                        <div className="space-y-4">
-                          <div className="h-12 w-12 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
-                          <p className="text-primary font-display uppercase tracking-wide">
+                        <div className="space-y-1">
+                          <div className="h-8 w-8 border-3 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
+                          <p className="text-primary font-display text-xs uppercase tracking-wide">
                             Playing...
                           </p>
                         </div>
                       ) : (
-                        <p className="text-muted-foreground">
-                          Set your bet amount and click Play to start
+                        <p className="text-muted-foreground text-xs sm:text-sm">
+                          Set your bet and click Play
                         </p>
                       )}
                     </div>
                   </div>
 
-                  <div className="space-y-3">
-                    <Label htmlFor="bet" className="text-sm">
-                      Bet Amount (ETH)
+                  <div className="space-y-1">
+                    <Label htmlFor="bet" className="text-xs">
+                      Bet (ETH)
                     </Label>
-                    <div className="flex gap-2">
+                    <div className="flex gap-1">
                       <Input
                         id="bet"
                         type="number"
@@ -280,7 +283,7 @@ export default function Games() {
                         min="0.001"
                         value={betAmount}
                         onChange={(e) => setBetAmount(e.target.value)}
-                        className="retro-input"
+                        className="retro-input text-xs h-8"
                         disabled={playGameMutation.isPending}
                         data-testid="input-bet-amount"
                       />
@@ -288,8 +291,8 @@ export default function Games() {
                         onClick={() => setBetAmount((prev) => (parseFloat(prev) * 2).toFixed(3))}
                         disabled={playGameMutation.isPending}
                         variant="outline"
-                        className="border-primary/30"
-                        size="icon"
+                        className="border-primary/30 text-xs"
+                        size="sm"
                         title="Double bet"
                       >
                         2x
@@ -299,21 +302,22 @@ export default function Games() {
                         disabled={playGameMutation.isPending}
                         variant="outline"
                         className="border-primary/30"
-                        size="icon"
+                        size="sm"
                         title="Add 0.001"
                       >
-                        <Plus className="h-4 w-4" />
+                        <Plus className="h-3 w-3" />
                       </Button>
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      Available balance: {parseFloat(user?.balance || "0").toFixed(4)} ETH
+                      Bal: {parseFloat(user?.balance || "0").toFixed(2)} ETH
                     </p>
                   </div>
 
                   <Button
-                    className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-display uppercase"
+                    className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-display uppercase text-xs sm:text-sm h-8"
                     onClick={() => playGame(selectedGame)}
                     disabled={playGameMutation.isPending || parseFloat(betAmount) <= 0}
+                    size="sm"
                     data-testid="button-play-game"
                   >
                     {playGameMutation.isPending ? "Playing..." : "Play"}
@@ -322,16 +326,16 @@ export default function Games() {
               ) : (
                 <>
                   <div
-                    className={`p-6 rounded-lg border-2 text-center ${
+                    className={`p-3 rounded-lg border-2 text-center ${
                       gameResult.result === "win"
                         ? "border-primary/50 bg-primary/10"
                         : "border-destructive/50 bg-destructive/10"
                     }`}
                     data-testid="div-game-result"
                   >
-                    <p className="text-sm text-muted-foreground mb-2">Result</p>
+                    <p className="text-xs text-muted-foreground mb-1">Result</p>
                     <p
-                      className={`font-display text-3xl uppercase tracking-wider font-bold ${
+                      className={`font-display text-2xl sm:text-3xl uppercase tracking-wider font-bold ${
                         gameResult.result === "win"
                           ? "text-primary"
                           : "text-destructive"
@@ -341,7 +345,7 @@ export default function Games() {
                     </p>
                     {gameResult.result === "win" && (
                       <>
-                        <p className="text-sm text-muted-foreground mt-2">Multiplier</p>
+                        <p className="text-xs text-muted-foreground mt-1">Multiplier</p>
                         <p className="font-display text-2xl text-primary">
                           {gameResult.multiplier}x
                         </p>
