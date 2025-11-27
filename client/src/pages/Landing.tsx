@@ -23,6 +23,35 @@ export default function Landing() {
   const [walletAddress, setWalletAddress] = useState("");
   const [isConnecting, setIsConnecting] = useState(false);
 
+  const loginWithWallet = async (address: string) => {
+    try {
+      const response = await fetch("/api/wallet/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ walletAddress: address }),
+        credentials: "include",
+      });
+
+      if (response.ok) {
+        window.location.href = "/";
+      } else {
+        toast({
+          title: "Login Failed",
+          description: "Failed to authenticate with wallet.",
+          variant: "destructive",
+        });
+        setIsConnecting(false);
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Connection error. Please try again.",
+        variant: "destructive",
+      });
+      setIsConnecting(false);
+    }
+  };
+
   const handleMetaMaskConnect = async () => {
     setIsConnecting(true);
     if (typeof window !== "undefined" && (window as any).ethereum) {
@@ -31,8 +60,7 @@ export default function Landing() {
           method: "eth_requestAccounts",
         });
         if (accounts[0]) {
-          sessionStorage.setItem("walletAddress", accounts[0]);
-          window.location.href = "/dashboard";
+          await loginWithWallet(accounts[0]);
         }
       } catch (error) {
         toast({
@@ -52,10 +80,9 @@ export default function Landing() {
     }
   };
 
-  const handleManualWalletConnect = () => {
+  const handleManualWalletConnect = async () => {
     if (walletAddress.startsWith("0x") && walletAddress.length === 42) {
-      sessionStorage.setItem("walletAddress", walletAddress);
-      window.location.href = "/dashboard";
+      await loginWithWallet(walletAddress);
     } else {
       toast({
         title: "Invalid Address",

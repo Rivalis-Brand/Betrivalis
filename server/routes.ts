@@ -28,10 +28,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Setup auth middleware
   await setupAuth(app);
 
-  // Auth routes
-  app.get("/api/auth/user", isAuthenticated, async (req: any, res) => {
+  // Wallet login (no auth required)
+  const walletLoginSchema = z.object({
+    walletAddress: z.string().regex(/^0x[a-fA-F0-9]{40}$/),
+  });
+
+  app.post("/api/wallet/login", async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const { walletAddress } = walletLoginSchema.parse(req.body);
+
+      // Get or create user by wallet address
+      let user = await storage.getUserByWallet(walletAddress);
+      
+      if (!user) {
+        // Create new user with wallet
+        user = await storage.upsertUser({
+          id: `wallet-${walletAddress.toLowerCase()}`,
+          walletAddress,
+        });
+      }
+
+      // Store user ID in session
+      (req.session as any).userId = user.id;
+      (req.session as any).isWalletAuth = true;
+
+      await new Promise((resolve, reject) => {
+        req.session.save((err: any) => {
+          if (err) reject(err);
+          else resolve(null);
+        });
+      });
+
+      res.json({ success: true, user });
+    } catch (error) {
+      console.error("Error logging in with wallet:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid wallet address" });
+      }
+      res.status(500).json({ message: "Failed to login" });
+    }
+  });
+
+  // Wallet auth middleware
+  function isWalletAuthenticated(req: any, res: Response, next: any) {
+    if ((req.session as any)?.isWalletAuth && (req.session as any)?.userId) {
+      next();
+    } else if (req.user?.claims?.sub) {
+      // Also allow Replit auth
+      next();
+    } else {
+      res.status(401).json({ message: "Unauthorized" });
+    }
+  }
+
+  function getUserId(req: any): string {
+    return (req.session as any)?.userId || req.user?.claims?.sub;
+  }
+
+  // Auth routes
+  app.get("/api/auth/user", isWalletAuthenticated, async (req: any, res) => {
+    try {
+      const userId = getUserId(req);
       const user = await storage.getUser(userId);
       res.json(user);
     } catch (error) {
@@ -76,9 +133,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Wagers endpoints
-  app.get("/api/wagers", isAuthenticated, async (req: any, res) => {
+  app.get("/api/wagers", isWalletAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req);
       const wagers = await storage.getWagers(userId);
       
       // Fetch associated events for each wager
@@ -106,9 +163,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     })),
   });
 
-  app.post("/api/wagers", isAuthenticated, async (req: any, res) => {
+  app.post("/api/wagers", isWalletAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req);
       const { bets } = placeBetsSchema.parse(req.body);
 
       // Get user to check balance
@@ -164,9 +221,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Transactions endpoints
-  app.get("/api/transactions", isAuthenticated, async (req: any, res) => {
+  app.get("/api/transactions", isWalletAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req);
       const transactions = await storage.getTransactions(userId);
       res.json(transactions);
     } catch (error) {
@@ -176,9 +233,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Wallet endpoints
-  app.post("/api/wallet/connect", isAuthenticated, async (req: any, res) => {
+  app.post("/api/wallet/connect", isWalletAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req);
       const { address } = req.body;
 
       if (!address || !address.startsWith("0x") || address.length !== 42) {
@@ -193,9 +250,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/wallet/deposit", isAuthenticated, async (req: any, res) => {
+  app.post("/api/wallet/deposit", isWalletAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req);
       const { amount } = req.body;
 
       const depositAmount = parseFloat(amount);
@@ -234,9 +291,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/wallet/withdraw", isAuthenticated, async (req: any, res) => {
+  app.post("/api/wallet/withdraw", isWalletAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req);
       const { amount } = req.body;
 
       const withdrawAmount = parseFloat(amount);
@@ -278,9 +335,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Rewards endpoints
-  app.post("/api/rewards/watch-ad", isAuthenticated, async (req: any, res) => {
+  app.post("/api/rewards/watch-ad", isWalletAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req);
       const { adToken, adProvider } = req.body;
 
       // Verify ad token with the provider
@@ -318,7 +375,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Offerwall endpoints
-  app.get("/api/offerwall/tasks", isAuthenticated, async (req, res) => {
+  app.get("/api/offerwall/tasks", isWalletAuthenticated, async (req, res) => {
     try {
       const tasks = await storage.getOfferwallTasks();
       res.json(tasks);
@@ -328,9 +385,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/offerwall/complete/:taskId", isAuthenticated, async (req: any, res) => {
+  app.post("/api/offerwall/complete/:taskId", isWalletAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req);
       const { taskId } = req.params;
 
       // Check if already completed
@@ -360,9 +417,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     result: z.enum(["win", "loss"]),
   });
 
-  app.post("/api/games/play", isAuthenticated, async (req: any, res) => {
+  app.post("/api/games/play", isWalletAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req);
       const { gameType, betAmount, multiplier, result } = houseGameSchema.parse(req.body);
 
       const user = await storage.getUser(userId);
