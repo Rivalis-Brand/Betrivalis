@@ -36,7 +36,7 @@ export function Header({ onToggleChat, chatOpen }: HeaderProps) {
         <div className="flex items-center gap-4 lg:gap-8">
           <Link href="/" className="flex items-center gap-2" data-testid="link-home">
             <span className="font-display text-2xl font-bold tracking-wider text-primary neon-text">
-              RIVALIS
+              BET RIVALIS
             </span>
           </Link>
 
