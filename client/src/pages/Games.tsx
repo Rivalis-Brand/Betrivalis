@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Header } from "@/components/Header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -7,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 import { Dices, Zap, TrendingUp } from "lucide-react";
 
 type GameType = "blackjack" | "mines" | "dragontower" | null;
@@ -14,33 +16,39 @@ type GameType = "blackjack" | "mines" | "dragontower" | null;
 export default function Games() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [selectedGame, setSelectedGame] = useState<GameType>(null);
   const [betAmount, setBetAmount] = useState("0.001");
-  const [isPlaying, setIsPlaying] = useState(false);
   const [gameResult, setGameResult] = useState<{
     result: "win" | "loss";
     multiplier: number;
     winAmount: number;
   } | null>(null);
 
-  const playGame = async (gameType: GameType) => {
-    if (!user || parseFloat(betAmount) > parseFloat(user.balance || "0")) {
-      toast({
-        title: "Insufficient Balance",
-        description: "You don't have enough balance to place this bet.",
-        variant: "destructive",
-      });
-      return;
-    }
+  const gameMultipliers: Record<GameType, number> = {
+    blackjack: 1.5,
+    mines: 2,
+    dragontower: 3,
+  };
 
-    setIsPlaying(true);
-
-    // Simulate game play with random result
-    setTimeout(() => {
+  const playGameMutation = useMutation({
+    mutationFn: async (gameType: GameType) => {
       const isWin = Math.random() > 0.45;
-      const multiplier = gameType === "blackjack" ? 1.5 : gameType === "mines" ? 2 : 3;
-      const winAmount = parseFloat(betAmount) * multiplier;
+      const multiplier = gameMultipliers[gameType];
 
+      const response = await apiRequest("/api/games/play", {
+        method: "POST",
+        body: {
+          gameType,
+          betAmount,
+          multiplier: isWin ? multiplier : 0,
+          result: isWin ? "win" : "loss",
+        },
+      });
+      return { response, isWin, multiplier };
+    },
+    onSuccess: ({ response, isWin, multiplier }) => {
+      const winAmount = parseFloat(betAmount) * multiplier;
       setGameResult({
         result: isWin ? "win" : "loss",
         multiplier: isWin ? multiplier : 0,
@@ -55,8 +63,29 @@ export default function Games() {
         variant: isWin ? "default" : "destructive",
       });
 
-      setIsPlaying(false);
-    }, 2000);
+      // Refresh user data
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error?.message || "Failed to play game",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const playGame = (gameType: GameType) => {
+    if (!user || parseFloat(betAmount) > parseFloat(user.balance || "0")) {
+      toast({
+        title: "Insufficient Balance",
+        description: "You don't have enough balance to place this bet.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    playGameMutation.mutate(gameType);
   };
 
   const resetGame = () => {
@@ -195,7 +224,7 @@ export default function Games() {
                 <>
                   <div className="space-y-4 p-6 rounded-lg border border-primary/20 bg-background/50 min-h-48 flex items-center justify-center">
                     <div className="text-center">
-                      {isPlaying ? (
+                      {playGameMutation.isPending ? (
                         <div className="space-y-4">
                           <div className="h-12 w-12 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
                           <p className="text-primary font-display uppercase tracking-wide">
@@ -222,7 +251,7 @@ export default function Games() {
                       value={betAmount}
                       onChange={(e) => setBetAmount(e.target.value)}
                       className="retro-input"
-                      disabled={isPlaying}
+                      disabled={playGameMutation.isPending}
                       data-testid="input-bet-amount"
                     />
                     <p className="text-xs text-muted-foreground">
@@ -233,10 +262,10 @@ export default function Games() {
                   <Button
                     className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-display uppercase"
                     onClick={() => playGame(selectedGame)}
-                    disabled={isPlaying || parseFloat(betAmount) <= 0}
+                    disabled={playGameMutation.isPending || parseFloat(betAmount) <= 0}
                     data-testid="button-play-game"
                   >
-                    {isPlaying ? "Playing..." : "Play"}
+                    {playGameMutation.isPending ? "Playing..." : "Play"}
                   </Button>
                 </>
               ) : (

@@ -215,7 +215,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         description: "Crypto deposit",
       });
 
-      res.json({ success: true, amount });
+      // 100% deposit bonus for up to $100
+      const bonusAmount = Math.min(depositAmount, 100);
+      await storage.updateUserBalance(userId, bonusAmount.toString());
+      
+      await storage.createTransaction({
+        userId,
+        type: "reward_admin",
+        amount: bonusAmount.toString(),
+        status: "completed",
+        description: `100% deposit bonus (${bonusAmount === 100 ? "capped at $100" : "full match"})`,
+      });
+
+      res.json({ success: true, amount, bonus: bonusAmount });
     } catch (error) {
       console.error("Error processing deposit:", error);
       res.status(500).json({ message: "Failed to process deposit" });
@@ -235,6 +247,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const user = await storage.getUser(userId);
       if (!user) {
         return res.status(404).json({ message: "User not found" });
+      }
+
+      // Minimum withdrawal $50
+      if (withdrawAmount < 50) {
+        return res.status(400).json({ message: "Minimum withdrawal is $50" });
       }
 
       const balance = parseFloat(user.balance || "0");
@@ -332,6 +349,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error completing task:", error);
       res.status(500).json({ message: "Failed to complete task" });
+    }
+  });
+
+  // House games endpoints
+  const houseGameSchema = z.object({
+    gameType: z.enum(["blackjack", "mines", "dragontower"]),
+    betAmount: z.string().regex(/^\d+(\.\d+)?$/),
+    multiplier: z.number().positive(),
+    result: z.enum(["win", "loss"]),
+  });
+
+  app.post("/api/games/play", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { gameType, betAmount, multiplier, result } = houseGameSchema.parse(req.body);
+
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const bet = parseFloat(betAmount);
+      const balance = parseFloat(user.balance || "0");
+
+      if (bet > balance) {
+        return res.status(400).json({ message: "Insufficient balance" });
+      }
+
+      // Deduct bet
+      await storage.updateUserBalance(userId, (-bet).toString());
+      
+      const winAmount = result === "win" ? bet * multiplier : 0;
+
+      // Add winnings if win
+      if (result === "win") {
+        await storage.updateUserBalance(userId, winAmount.toString());
+      }
+
+      // Update stats
+      await storage.updateUserStats(userId, result === "win", winAmount.toString());
+
+      // Create transaction
+      await storage.createTransaction({
+        userId,
+        type: "wager",
+        amount: result === "win" ? winAmount.toString() : (-bet).toString(),
+        status: "completed",
+        description: `${gameType} game - ${result === "win" ? `Won ${multiplier}x` : "Lost"}`,
+      });
+
+      res.json({
+        success: true,
+        result,
+        winAmount: result === "win" ? winAmount : 0,
+        newBalance: balance - bet + (result === "win" ? winAmount : 0),
+      });
+    } catch (error) {
+      console.error("Error processing game:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid request data" });
+      }
+      res.status(500).json({ message: "Failed to process game" });
     }
   });
 
