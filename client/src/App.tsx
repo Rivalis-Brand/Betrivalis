@@ -13,6 +13,8 @@ import MyBets from "@/pages/MyBets";
 import Earn from "@/pages/Earn";
 import Profile from "@/pages/Profile";
 import Wallet from "@/pages/Wallet";
+import AdminLogin from "@/pages/AdminLogin";
+import AdminDashboard from "@/pages/AdminDashboard";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -32,6 +34,8 @@ function Router() {
 
   return (
     <Switch>
+      <Route path="/admin/login" component={AdminLogin} />
+      <Route path="/admin/dashboard" component={AdminDashboard} />
       {!isAuthenticated ? (
         <Route path="/" component={Landing} />
       ) : (

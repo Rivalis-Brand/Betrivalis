@@ -1,9 +1,19 @@
-import type { Express } from "express";
+import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { z } from "zod";
+
+// Admin middleware
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "admin123";
+
+function isAdmin(req: any, res: Response, next: any) {
+  if (!req.session.adminAuth) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+  next();
+}
 
 interface ConnectedClient {
   ws: WebSocket;
@@ -322,6 +332,115 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error completing task:", error);
       res.status(500).json({ message: "Failed to complete task" });
+    }
+  });
+
+  // Admin endpoints
+  app.post("/api/admin/login", async (req: any, res) => {
+    try {
+      const { password } = req.body;
+      if (password === ADMIN_PASSWORD) {
+        req.session.adminAuth = true;
+        res.json({ success: true });
+      } else {
+        res.status(401).json({ message: "Invalid password" });
+      }
+    } catch (error) {
+      res.status(500).json({ message: "Login failed" });
+    }
+  });
+
+  app.get("/api/admin/users", isAdmin, async (req, res) => {
+    try {
+      const users = await storage.getAllUsers();
+      res.json(users);
+    } catch (error) {
+      console.error("Error fetching users:", error);
+      res.status(500).json({ message: "Failed to fetch users" });
+    }
+  });
+
+  app.get("/api/admin/users/:userId/transactions", isAdmin, async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const transactions = await storage.getTransactions(userId);
+      res.json(transactions);
+    } catch (error) {
+      console.error("Error fetching transactions:", error);
+      res.status(500).json({ message: "Failed to fetch transactions" });
+    }
+  });
+
+  const bonusSchema = z.object({
+    amount: z.string().regex(/^\d+(\.\d+)?$/),
+    reason: z.string().min(1),
+  });
+
+  app.post("/api/admin/users/:userId/bonus", isAdmin, async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const { amount, reason } = bonusSchema.parse(req.body);
+
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      await storage.updateUserBalance(userId, amount);
+      await storage.createTransaction({
+        userId,
+        type: "reward_admin",
+        amount,
+        status: "completed",
+        description: `Admin bonus: ${reason}`,
+      });
+
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error applying bonus:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid request" });
+      }
+      res.status(500).json({ message: "Failed to apply bonus" });
+    }
+  });
+
+  const deductSchema = z.object({
+    amount: z.string().regex(/^\d+(\.\d+)?$/),
+    reason: z.string().min(1),
+  });
+
+  app.post("/api/admin/users/:userId/deduct", isAdmin, async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const { amount, reason } = deductSchema.parse(req.body);
+
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const balance = parseFloat(user.balance || "0");
+      if (parseFloat(amount) > balance) {
+        return res.status(400).json({ message: "Insufficient user balance" });
+      }
+
+      await storage.updateUserBalance(userId, (-parseFloat(amount)).toString());
+      await storage.createTransaction({
+        userId,
+        type: "deduction_admin",
+        amount: (-parseFloat(amount)).toString(),
+        status: "completed",
+        description: `Admin deduction: ${reason}`,
+      });
+
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deducting funds:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid request" });
+      }
+      res.status(500).json({ message: "Failed to deduct funds" });
     }
   });
 
