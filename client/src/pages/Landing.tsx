@@ -16,10 +16,8 @@ import {
   X
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/hooks/useAuth";
 
 export default function Landing() {
-  const { isAuthenticated } = useAuth();
   const { toast } = useToast();
   const [showWalletModal, setShowWalletModal] = useState(false);
   const [walletAddress, setWalletAddress] = useState("");
@@ -33,7 +31,6 @@ export default function Landing() {
           method: "eth_requestAccounts",
         });
         if (accounts[0]) {
-          // Store wallet in sessionStorage and redirect
           sessionStorage.setItem("walletAddress", accounts[0]);
           window.location.href = "/dashboard";
         }
@@ -67,11 +64,6 @@ export default function Landing() {
       });
     }
   };
-
-  if (isAuthenticated) {
-    window.location.href = "/";
-    return null;
-  }
 
   return (
     <div className="min-h-screen bg-background grid-pattern">
