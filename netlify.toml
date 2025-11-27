@@ -6,29 +6,23 @@ publish = "dist/public"
 command = "npm run dev"
 port = 5000
 
-[[redirects]]
-from = "/api/*"
-to = "/.netlify/functions/api/:splat"
-status = 200
-
-[[redirects]]
-from = "/ws"
-to = "/.netlify/functions/ws"
-status = 200
-
+# SPA routing - redirect all routes to index.html for client-side routing
 [[redirects]]
 from = "/*"
 to = "/index.html"
 status = 200
 
+# Production environment
 [env.production]
-VITE_API_URL = "https://rivalis-backend.railway.app"
-VITE_WS_URL = "wss://rivalis-backend.railway.app"
+VITE_API_URL = "https://your-backend-url.com"
+VITE_WS_URL = "wss://your-backend-url.com"
 
+# Preview/staging environment
 [env.preview]
-VITE_API_URL = "https://staging-backend.railway.app"
-VITE_WS_URL = "wss://staging-backend.railway.app"
+VITE_API_URL = "https://staging-backend-url.com"
+VITE_WS_URL = "wss://staging-backend-url.com"
 
+# Development environment
 [env.development]
 VITE_API_URL = "http://localhost:5000"
 VITE_WS_URL = "ws://localhost:5000"
