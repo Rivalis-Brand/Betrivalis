@@ -60,7 +60,7 @@ const getHandValue = (hand: PlayingCard[]): { value: number; aces: number } => {
 const CardDisplay = ({ card, faceDown }: { card: PlayingCard; faceDown?: boolean }) => {
   return (
     <div
-      className={`w-16 h-24 rounded border-2 flex items-center justify-center text-2xl font-bold ${
+      className={`w-12 h-16 sm:w-16 sm:h-24 rounded border-2 flex items-center justify-center text-lg sm:text-2xl font-bold ${
         faceDown
           ? "bg-primary/20 border-primary text-primary"
           : "bg-card border-primary/50 text-primary"
@@ -68,8 +68,8 @@ const CardDisplay = ({ card, faceDown }: { card: PlayingCard; faceDown?: boolean
     >
       {!faceDown && (
         <div className="text-center">
-          <div>{card.rank}</div>
-          <div className="text-lg">{card.suit}</div>
+          <div className="text-sm sm:text-base">{card.rank}</div>
+          <div className="text-xs sm:text-lg">{card.suit}</div>
         </div>
       )}
       {faceDown && <div className="text-xs">CARD</div>}
@@ -268,44 +268,44 @@ export function BlackjackGame({
   const dealerShowValue = dealerHand.length > 0 ? getHandValue([dealerHand[0]]).value : 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3 sm:space-y-6 w-full">
       {/* Dealer Hand */}
-      <div className="p-4 rounded-lg border border-primary/20 bg-background/50">
-        <p className="text-xs text-muted-foreground mb-3 uppercase font-display">Dealer</p>
-        <div className="flex gap-4 items-center mb-2">
+      <div className="p-2 sm:p-4 rounded-lg border border-primary/20 bg-background/50">
+        <p className="text-xs text-muted-foreground mb-2 sm:mb-3 uppercase font-display">Dealer</p>
+        <div className="flex gap-2 sm:gap-4 items-center mb-1 sm:mb-2 overflow-x-auto">
           {dealerHand.map((card, idx) => (
             <CardDisplay key={idx} card={card} faceDown={gamePhase === "playing" && idx === 1} />
           ))}
         </div>
         {gamePhase !== "playing" && (
-          <p className="text-primary font-mono font-bold">Value: {getHandValue(dealerHand).value}</p>
+          <p className="text-primary font-mono font-bold text-sm">Value: {getHandValue(dealerHand).value}</p>
         )}
         {gamePhase === "playing" && dealerHand.length > 0 && (
-          <p className="text-primary font-mono font-bold">Showing: {dealerShowValue}</p>
+          <p className="text-primary font-mono font-bold text-sm">Showing: {dealerShowValue}</p>
         )}
       </div>
 
       {/* Player Hands */}
-      <div className="grid md:grid-cols-2 gap-4">
-        <div className={`p-4 rounded-lg border-2 ${activeHand === "main" ? "border-primary bg-primary/5" : "border-primary/20 bg-background/50"}`}>
-          <p className="text-xs text-muted-foreground mb-3 uppercase font-display">Your Hand</p>
-          <div className="flex gap-4 items-center mb-2">
+      <div className={`grid ${splitHand.length > 0 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"} gap-2 sm:gap-4`}>
+        <div className={`p-2 sm:p-4 rounded-lg border-2 ${activeHand === "main" ? "border-primary bg-primary/5" : "border-primary/20 bg-background/50"}`}>
+          <p className="text-xs text-muted-foreground mb-2 sm:mb-3 uppercase font-display">Your Hand</p>
+          <div className="flex gap-2 sm:gap-4 items-center mb-1 sm:mb-2 overflow-x-auto">
             {playerHand.map((card, idx) => (
               <CardDisplay key={idx} card={card} />
             ))}
           </div>
-          <p className="text-primary font-mono font-bold">Value: {playerValue}</p>
+          <p className="text-primary font-mono font-bold text-sm">Value: {playerValue}</p>
         </div>
 
         {splitHand.length > 0 && (
-          <div className={`p-4 rounded-lg border-2 ${activeHand === "split" ? "border-primary bg-primary/5" : "border-primary/20 bg-background/50"}`}>
-            <p className="text-xs text-muted-foreground mb-3 uppercase font-display">Split Hand</p>
-            <div className="flex gap-4 items-center mb-2">
+          <div className={`p-2 sm:p-4 rounded-lg border-2 ${activeHand === "split" ? "border-primary bg-primary/5" : "border-primary/20 bg-background/50"}`}>
+            <p className="text-xs text-muted-foreground mb-2 sm:mb-3 uppercase font-display">Split Hand</p>
+            <div className="flex gap-2 sm:gap-4 items-center mb-1 sm:mb-2 overflow-x-auto">
               {splitHand.map((card, idx) => (
                 <CardDisplay key={idx} card={card} />
               ))}
             </div>
-            <p className="text-primary font-mono font-bold">Value: {getHandValue(splitHand).value}</p>
+            <p className="text-primary font-mono font-bold text-sm">Value: {getHandValue(splitHand).value}</p>
           </div>
         )}
       </div>
@@ -313,13 +313,13 @@ export function BlackjackGame({
       {/* Game Result */}
       {result && (
         <div
-          className={`p-4 rounded-lg text-center border-2 ${
+          className={`p-3 sm:p-4 rounded-lg text-center border-2 ${
             result.includes("Lose") || result.includes("Bust") || result.includes("Dealer Wins")
               ? "border-destructive/50 bg-destructive/10"
               : "border-primary/50 bg-primary/10"
           }`}
         >
-          <p className="font-display text-xl uppercase tracking-wide text-primary">
+          <p className="font-display text-lg sm:text-xl uppercase tracking-wide text-primary">
             {result}
           </p>
         </div>
@@ -327,11 +327,12 @@ export function BlackjackGame({
 
       {/* Actions */}
       {gamePhase === "playing" && (
-        <div className={`grid gap-3 ${canSplit && !splitActive ? "grid-cols-4" : "grid-cols-3"}`}>
+        <div className={`grid gap-2 sm:gap-3 w-full ${canSplit && !splitActive ? "grid-cols-4" : "grid-cols-3"}`}>
           <Button
             onClick={handleHit}
             disabled={isProcessing}
-            className="bg-primary hover:bg-primary/90 text-primary-foreground"
+            className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs sm:text-sm"
+            size="sm"
           >
             Hit
           </Button>
@@ -339,7 +340,8 @@ export function BlackjackGame({
             onClick={handleStand}
             disabled={isProcessing}
             variant="outline"
-            className="border-primary/30"
+            className="border-primary/30 text-xs sm:text-sm"
+            size="sm"
           >
             Stand
           </Button>
@@ -348,7 +350,8 @@ export function BlackjackGame({
               onClick={handleSplit}
               disabled={isProcessing}
               variant="outline"
-              className="border-primary/30"
+              className="border-primary/30 text-xs sm:text-sm"
+              size="sm"
             >
               Split
             </Button>
@@ -357,7 +360,8 @@ export function BlackjackGame({
             onClick={handleDoubleDown}
             disabled={!canDoubleDown || isProcessing}
             variant="outline"
-            className="border-primary/30"
+            className="border-primary/30 text-xs sm:text-sm"
+            size="sm"
           >
             Double
           </Button>
@@ -365,7 +369,7 @@ export function BlackjackGame({
       )}
 
       {gamePhase === "end" && (
-        <Button onClick={() => setGamePhase("setup")} className="w-full bg-primary">
+        <Button onClick={() => setGamePhase("setup")} className="w-full bg-primary text-sm sm:text-base" size="sm">
           Play Again
         </Button>
       )}
