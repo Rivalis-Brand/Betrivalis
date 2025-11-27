@@ -10,6 +10,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { Dices, Zap, TrendingUp } from "lucide-react";
+import { BlackjackGame } from "@/components/BlackjackGame";
 
 type GameType = "blackjack" | "mines" | "dragontower" | null;
 
@@ -24,6 +25,7 @@ export default function Games() {
     multiplier: number;
     winAmount: number;
   } | null>(null);
+  const [blackjackGameStarted, setBlackjackGameStarted] = useState(false);
 
   const gameMultipliers: Record<GameType, number> = {
     blackjack: 1.5,
@@ -32,10 +34,15 @@ export default function Games() {
   };
 
   const playGameMutation = useMutation({
-    mutationFn: async (gameType: GameType) => {
-      const isWin = Math.random() > 0.45;
-      const multiplier = gameMultipliers[gameType];
-
+    mutationFn: async ({
+      gameType,
+      isWin,
+      multiplier,
+    }: {
+      gameType: GameType;
+      isWin: boolean;
+      multiplier: number;
+    }) => {
       const response = await apiRequest("/api/games/play", {
         method: "POST",
         body: {
@@ -47,7 +54,7 @@ export default function Games() {
       });
       return { response, isWin, multiplier };
     },
-    onSuccess: ({ response, isWin, multiplier }) => {
+    onSuccess: ({ isWin, multiplier }) => {
       const winAmount = parseFloat(betAmount) * multiplier;
       setGameResult({
         result: isWin ? "win" : "loss",
@@ -65,6 +72,7 @@ export default function Games() {
 
       // Refresh user data
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+      setBlackjackGameStarted(false);
     },
     onError: (error: any) => {
       toast({
@@ -85,7 +93,21 @@ export default function Games() {
       return;
     }
 
-    playGameMutation.mutate(gameType);
+    if (gameType === "blackjack") {
+      setBlackjackGameStarted(true);
+    } else {
+      const isWin = Math.random() > 0.45;
+      const multiplier = gameMultipliers[gameType];
+      playGameMutation.mutate({ gameType, isWin, multiplier });
+    }
+  };
+
+  const handleBlackjackGameEnd = (result: { win: boolean; multiplier: number }) => {
+    playGameMutation.mutate({
+      gameType: "blackjack",
+      isWin: result.win,
+      multiplier: result.multiplier,
+    });
   };
 
   const resetGame = () => {
@@ -220,7 +242,14 @@ export default function Games() {
             </CardHeader>
 
             <CardContent className="space-y-6">
-              {!gameResult ? (
+              {selectedGame === "blackjack" && blackjackGameStarted ? (
+                <BlackjackGame
+                  betAmount={betAmount}
+                  onGameEnd={handleBlackjackGameEnd}
+                  onPlayGameSubmit={() => {}}
+                  isProcessing={playGameMutation.isPending}
+                />
+              ) : !gameResult ? (
                 <>
                   <div className="space-y-4 p-6 rounded-lg border border-primary/20 bg-background/50 min-h-48 flex items-center justify-center">
                     <div className="text-center">
