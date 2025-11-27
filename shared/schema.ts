@@ -37,6 +37,7 @@ export const users = pgTable("users", {
   totalWon: decimal("total_won", { precision: 18, scale: 8 }).default("0"),
   winCount: integer("win_count").default(0),
   lossCount: integer("loss_count").default(0),
+  isAdmin: boolean("is_admin").default(false),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
