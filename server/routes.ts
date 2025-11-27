@@ -413,7 +413,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const houseGameSchema = z.object({
     gameType: z.enum(["blackjack", "mines", "dragontower"]),
     betAmount: z.string().regex(/^\d+(\.\d+)?$/),
-    multiplier: z.number().positive(),
+    multiplier: z.number().min(0),
     result: z.enum(["win", "loss"]),
   });
 
