@@ -26,6 +26,7 @@ export function Header({ onToggleChat, chatOpen }: HeaderProps) {
   const navLinks = [
     { href: "/", label: "Dashboard", active: location === "/" },
     { href: "/events", label: "Events", active: location === "/events" },
+    { href: "/games", label: "Games", active: location === "/games" },
     { href: "/my-bets", label: "My Bets", active: location === "/my-bets" },
     { href: "/earn", label: "Earn Crypto", active: location === "/earn" },
   ];

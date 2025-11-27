@@ -8,6 +8,7 @@ import NotFound from "@/pages/not-found";
 import Landing from "@/pages/Landing";
 import Dashboard from "@/pages/Dashboard";
 import Events from "@/pages/Events";
+import Games from "@/pages/Games";
 import MyBets from "@/pages/MyBets";
 import Earn from "@/pages/Earn";
 import Profile from "@/pages/Profile";
@@ -37,6 +38,7 @@ function Router() {
         <>
           <Route path="/" component={Dashboard} />
           <Route path="/events" component={Events} />
+          <Route path="/games" component={Games} />
           <Route path="/my-bets" component={MyBets} />
           <Route path="/earn" component={Earn} />
           <Route path="/profile" component={Profile} />

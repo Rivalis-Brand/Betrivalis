@@ -119,6 +119,19 @@ export const taskCompletions = pgTable("task_completions", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// House games results
+export const houseGameResults = pgTable("house_game_results", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  gameType: varchar("game_type").notNull(), // blackjack, mines, dragontower
+  betAmount: decimal("bet_amount", { precision: 18, scale: 8 }).notNull(),
+  multiplier: decimal("multiplier", { precision: 8, scale: 2 }).notNull(),
+  winAmount: decimal("win_amount", { precision: 18, scale: 8 }).notNull(),
+  result: varchar("result").notNull(), // win, loss
+  gameData: jsonb("game_data"), // stores game state/details
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
   wagers: many(wagers),
@@ -168,6 +181,13 @@ export const taskCompletionsRelations = relations(taskCompletions, ({ one }) => 
   task: one(offerwallTasks, {
     fields: [taskCompletions.taskId],
     references: [offerwallTasks.id],
+  }),
+}));
+
+export const houseGameResultsRelations = relations(houseGameResults, ({ one }) => ({
+  user: one(users, {
+    fields: [houseGameResults.userId],
+    references: [users.id],
   }),
 }));
 
@@ -232,3 +252,11 @@ export type InsertOfferwallTask = z.infer<typeof insertOfferwallTaskSchema>;
 
 export type TaskCompletion = typeof taskCompletions.$inferSelect;
 export type InsertTaskCompletion = z.infer<typeof insertTaskCompletionSchema>;
+
+export const insertHouseGameResultSchema = createInsertSchema(houseGameResults).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type HouseGameResult = typeof houseGameResults.$inferSelect;
+export type InsertHouseGameResult = z.infer<typeof insertHouseGameResultSchema>;
