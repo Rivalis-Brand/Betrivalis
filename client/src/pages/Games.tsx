@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { Dices, Zap, TrendingUp } from "lucide-react";
+import { Dices, Zap, TrendingUp, Plus } from "lucide-react";
 import { BlackjackGame } from "@/components/BlackjackGame";
 
 type GameType = "blackjack" | "mines" | "dragontower" | null;
@@ -272,17 +272,39 @@ export default function Games() {
                     <Label htmlFor="bet" className="text-sm">
                       Bet Amount (ETH)
                     </Label>
-                    <Input
-                      id="bet"
-                      type="number"
-                      step="0.001"
-                      min="0.001"
-                      value={betAmount}
-                      onChange={(e) => setBetAmount(e.target.value)}
-                      className="retro-input"
-                      disabled={playGameMutation.isPending}
-                      data-testid="input-bet-amount"
-                    />
+                    <div className="flex gap-2">
+                      <Input
+                        id="bet"
+                        type="number"
+                        step="0.001"
+                        min="0.001"
+                        value={betAmount}
+                        onChange={(e) => setBetAmount(e.target.value)}
+                        className="retro-input"
+                        disabled={playGameMutation.isPending}
+                        data-testid="input-bet-amount"
+                      />
+                      <Button
+                        onClick={() => setBetAmount((prev) => (parseFloat(prev) * 2).toFixed(3))}
+                        disabled={playGameMutation.isPending}
+                        variant="outline"
+                        className="border-primary/30"
+                        size="icon"
+                        title="Double bet"
+                      >
+                        2x
+                      </Button>
+                      <Button
+                        onClick={() => setBetAmount((prev) => (parseFloat(prev) + 0.001).toFixed(3))}
+                        disabled={playGameMutation.isPending}
+                        variant="outline"
+                        className="border-primary/30"
+                        size="icon"
+                        title="Add 0.001"
+                      >
+                        <Plus className="h-4 w-4" />
+                      </Button>
+                    </div>
                     <p className="text-xs text-muted-foreground">
                       Available balance: {parseFloat(user?.balance || "0").toFixed(4)} ETH
                     </p>

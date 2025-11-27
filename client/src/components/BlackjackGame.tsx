@@ -85,10 +85,13 @@ export function BlackjackGame({
 }: BlackjackProps) {
   const [deck, setDeck] = useState<PlayingCard[]>(() => createDeck());
   const [playerHand, setPlayerHand] = useState<PlayingCard[]>([]);
+  const [splitHand, setSplitHand] = useState<PlayingCard[]>([]);
   const [dealerHand, setDealerHand] = useState<PlayingCard[]>([]);
   const [gamePhase, setGamePhase] = useState<"setup" | "playing" | "dealer" | "end">("setup");
   const [result, setResult] = useState<string>("");
   const [canDoubleDown, setCanDoubleDown] = useState(false);
+  const [activeHand, setActiveHand] = useState<"main" | "split">("main");
+  const [splitActive, setSplitActive] = useState(false);
 
   // Initialize game
   useEffect(() => {
@@ -113,7 +116,7 @@ export function BlackjackGame({
       if (value === 21) {
         setResult("Blackjack! You Win!");
         setGamePhase("end");
-        onGameEnd({ win: true, multiplier: 1.5 });
+        onGameEnd({ win: true, multiplier: 2.5 });
       }
     }
   }, [playerHand, gamePhase, onGameEnd]);
@@ -135,35 +138,82 @@ export function BlackjackGame({
   };
 
   const handleHit = () => {
-    const newHand = drawCard(playerHand, "player");
-    const { value } = getHandValue(newHand);
-    
-    if (value > 21) {
-      setResult("Bust! You Lose.");
-      setGamePhase("end");
-      onGameEnd({ win: false, multiplier: 0 });
+    if (activeHand === "split") {
+      const newHand = drawCard(splitHand, "player");
+      const { value } = getHandValue(newHand);
+      if (value > 21) {
+        setActiveHand("main");
+        setSplitActive(false);
+      }
+    } else {
+      const newHand = drawCard(playerHand, "player");
+      const { value } = getHandValue(newHand);
+      if (value > 21) {
+        if (splitActive) {
+          setActiveHand("split");
+        } else {
+          setResult("Bust! You Lose.");
+          setGamePhase("end");
+          onGameEnd({ win: false, multiplier: 0 });
+        }
+      }
     }
     setCanDoubleDown(false);
   };
 
   const handleDoubleDown = () => {
     if (canDoubleDown) {
-      const newHand = drawCard(playerHand, "player");
-      const { value } = getHandValue(newHand);
-      
-      if (value > 21) {
-        setResult("Bust! You Lose.");
-        setGamePhase("end");
-        onGameEnd({ win: false, multiplier: 0 });
+      if (activeHand === "split") {
+        const newHand = drawCard(splitHand, "player");
+        const { value } = getHandValue(newHand);
+        if (value > 21) {
+          setActiveHand("main");
+          setSplitActive(false);
+        } else {
+          setActiveHand("main");
+          setSplitActive(false);
+        }
       } else {
-        setGamePhase("dealer");
-        setCanDoubleDown(false);
+        const newHand = drawCard(playerHand, "player");
+        const { value } = getHandValue(newHand);
+        if (value > 21) {
+          if (splitActive) {
+            setActiveHand("split");
+          } else {
+            setResult("Bust! You Lose.");
+            setGamePhase("end");
+            onGameEnd({ win: false, multiplier: 0 });
+          }
+        } else if (splitActive) {
+          setActiveHand("split");
+        } else {
+          setGamePhase("dealer");
+        }
       }
+      setCanDoubleDown(false);
     }
   };
 
   const handleStand = () => {
-    setGamePhase("dealer");
+    if (splitActive) {
+      setActiveHand("main");
+      setSplitActive(false);
+    } else {
+      setGamePhase("dealer");
+    }
+  };
+
+  const canSplit = playerHand.length === 2 && getCardValue(playerHand[0]) === getCardValue(playerHand[1]);
+
+  const handleSplit = () => {
+    if (canSplit && splitHand.length === 0) {
+      const card = playerHand[1];
+      setPlayerHand([playerHand[0]]);
+      setSplitHand([card]);
+      setSplitActive(true);
+      setActiveHand("split");
+      setCanDoubleDown(true);
+    }
   };
 
   // Dealer logic
@@ -179,6 +229,7 @@ export function BlackjackGame({
         }
 
         const { value: playerValue } = getHandValue(playerHand);
+        const { value: splitValue } = splitHand.length > 0 ? getHandValue(splitHand) : { value: 0 };
         
         let gameResult = "";
         let playerWon = false;
@@ -186,6 +237,15 @@ export function BlackjackGame({
         if (dealerValue > 21) {
           gameResult = "Dealer Bust! You Win!";
           playerWon = true;
+        } else if (playerValue > 21 && splitValue > 21) {
+          gameResult = "Both Bust! You Lose.";
+          playerWon = false;
+        } else if (playerValue > 21) {
+          gameResult = splitValue > dealerValue && dealerValue <= 21 ? "Split Wins!" : "Dealer Wins.";
+          playerWon = splitValue > dealerValue && dealerValue <= 21;
+        } else if (splitValue > 21) {
+          gameResult = playerValue > dealerValue ? "Main Hand Wins!" : "Dealer Wins.";
+          playerWon = playerValue > dealerValue;
         } else if (playerValue > dealerValue) {
           gameResult = "You Win!";
           playerWon = true;
@@ -225,15 +285,29 @@ export function BlackjackGame({
         )}
       </div>
 
-      {/* Player Hand */}
-      <div className="p-4 rounded-lg border border-primary/20 bg-background/50">
-        <p className="text-xs text-muted-foreground mb-3 uppercase font-display">Your Hand</p>
-        <div className="flex gap-4 items-center mb-2">
-          {playerHand.map((card, idx) => (
-            <CardDisplay key={idx} card={card} />
-          ))}
+      {/* Player Hands */}
+      <div className="grid md:grid-cols-2 gap-4">
+        <div className={`p-4 rounded-lg border-2 ${activeHand === "main" ? "border-primary bg-primary/5" : "border-primary/20 bg-background/50"}`}>
+          <p className="text-xs text-muted-foreground mb-3 uppercase font-display">Your Hand</p>
+          <div className="flex gap-4 items-center mb-2">
+            {playerHand.map((card, idx) => (
+              <CardDisplay key={idx} card={card} />
+            ))}
+          </div>
+          <p className="text-primary font-mono font-bold">Value: {playerValue}</p>
         </div>
-        <p className="text-primary font-mono font-bold">Value: {playerValue}</p>
+
+        {splitHand.length > 0 && (
+          <div className={`p-4 rounded-lg border-2 ${activeHand === "split" ? "border-primary bg-primary/5" : "border-primary/20 bg-background/50"}`}>
+            <p className="text-xs text-muted-foreground mb-3 uppercase font-display">Split Hand</p>
+            <div className="flex gap-4 items-center mb-2">
+              {splitHand.map((card, idx) => (
+                <CardDisplay key={idx} card={card} />
+              ))}
+            </div>
+            <p className="text-primary font-mono font-bold">Value: {getHandValue(splitHand).value}</p>
+          </div>
+        )}
       </div>
 
       {/* Game Result */}
@@ -253,7 +327,7 @@ export function BlackjackGame({
 
       {/* Actions */}
       {gamePhase === "playing" && (
-        <div className="grid grid-cols-3 gap-3">
+        <div className={`grid gap-3 ${canSplit && !splitActive ? "grid-cols-4" : "grid-cols-3"}`}>
           <Button
             onClick={handleHit}
             disabled={isProcessing}
@@ -269,6 +343,16 @@ export function BlackjackGame({
           >
             Stand
           </Button>
+          {canSplit && !splitActive && (
+            <Button
+              onClick={handleSplit}
+              disabled={isProcessing}
+              variant="outline"
+              className="border-primary/30"
+            >
+              Split
+            </Button>
+          )}
           <Button
             onClick={handleDoubleDown}
             disabled={!canDoubleDown || isProcessing}
